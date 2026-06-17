@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mingle Pot: Christian Edition</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Georgia&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --crimson: #C0202A;
+    --crimson-dark: #9a1a22;
+    --black: #080808;
+    --black2: #0f0f0f;
+    --black3: #1a1a1a;
+    --white: #ffffff;
+    --gray: #888888;
+    --gray-light: #333333;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Georgia', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SPLASH SCREEN */
+  #splash {
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .splash-eyebrow {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    color: var(--crimson);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .splash-title {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: clamp(3rem, 12vw, 5.5rem);
+    line-height: 0.9;
+    text-transform: uppercase;
+    color: var(--white);
+    letter-spacing: 0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  .splash-subtitle {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: clamp(0.65rem, 2.5vw, 0.85rem);
+    letter-spacing: 0.35em;
+    color: var(--crimson);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    border: 1px solid var(--crimson);
+    padding: 0.4rem 1.2rem;
+    display: inline-block;
+  }
+
+  .splash-tagline {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--gray);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+  }
+
+  .btn-primary {
+    background: var(--crimson);
+    color: var(--white);
+    border: none;
+    padding: 1rem 2.5rem;
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .btn-primary:hover { background: var(--crimson-dark); }
+
+  /* DECK SELECT */
+  #deck-select {
+    display: none;
+    min-height: 100vh;
+    padding: 2rem 1.5rem;
+  }
+
+  .page-header {
+    text-align: center;
+    padding: 2rem 0 2.5rem;
+    border-bottom: 1px solid var(--gray-light);
+    margin-bottom: 2rem;
+  }
+
+  .page-header .eyebrow {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--crimson);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-header h1 {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    line-height: 0.9;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .page-header .sub {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--crimson);
+    text-transform: uppercase;
+    border: 1px solid var(--crimson);
+    display: inline-block;
+    padding: 0.3rem 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .deck-list { display: flex; flex-direction: column; gap: 0; }
+
+  .deck-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--gray-light);
+    cursor: pointer;
+    transition: background 0.15s;
+    gap: 1rem;
+  }
+
+  .deck-item:hover { background: var(--black3); padding-left: 0.5rem; }
+
+  .deck-num {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.7rem;
+    color: var(--crimson);
+    letter-spacing: 0.1em;
+    min-width: 28px;
+  }
+
+  .deck-info { flex: 1; }
+
+  .deck-name {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: clamp(1rem, 4vw, 1.3rem);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+
+  .deck-desc {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 0.75rem;
+    color: var(--crimson);
+    margin-top: 0.2rem;
+  }
+
+  .deck-arrow {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    color: var(--crimson);
+    font-size: 1rem;
+  }
+
+  .deck-count {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gray);
+    text-align: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+  }
+
+  /* GAME SCREEN */
+  #game-screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    background: var(--black2);
+  }
+
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--gray-light);
+    background: var(--black);
+  }
+
+  .back-btn {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--crimson);
+    text-transform: uppercase;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .game-deck-title {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+
+  .card-counter {
+    font-family: Georgia, serif;
+    font-size: 0.75rem;
+    color: var(--gray);
+  }
+
+  .heat-filters {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    background: var(--black);
+    border-bottom: 1px solid var(--gray-light);
+  }
+
+  .heat-btn {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--gray-light);
+    background: none;
+    color: var(--white);
+    cursor: pointer;
+    transition: all 0.15s;
+    flex: 1;
+  }
+
+  .heat-btn.active {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: var(--white);
+  }
+
+  .card-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--black);
+    border: 1px solid var(--gray-light);
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.5rem;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: var(--crimson); }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .card-deck-label {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--crimson);
+    text-transform: uppercase;
+  }
+
+  .card-heat {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.7rem;
+    color: var(--crimson);
+    letter-spacing: 0.1em;
+  }
+
+  .card-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+
+  .card-question {
+    font-family: Georgia, serif;
+    font-size: clamp(1rem, 3.5vw, 1.25rem);
+    line-height: 1.6;
+    text-align: center;
+    color: var(--white);
+  }
+
+  .card-reveal-prompt {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--crimson);
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .card-footer-text {
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--crimson);
+    text-transform: uppercase;
+  }
+
+  .card-id {
+    font-family: Georgia, serif;
+    font-size: 0.6rem;
+    color: var(--gray);
+  }
+
+  .game-actions {
+    display: flex;
+    gap: 0;
+    padding: 1.25rem;
+    background: var(--black);
+    border-top: 1px solid var(--gray-light);
+  }
+
+  .btn-secondary {
+    flex: 1;
+    background: none;
+    border: 1px solid var(--gray-light);
+    color: var(--white);
+    padding: 1rem;
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--crimson); color: var(--crimson); }
+
+  .btn-next {
+    flex: 2;
+    background: var(--crimson);
+    border: none;
+    color: var(--white);
+    padding: 1rem;
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-next:hover { background: var(--crimson-dark); }
+
+  .heat-legend {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 0.75rem;
+    background: var(--black);
+    border-top: 1px solid var(--gray-light);
+  }
+
+  .heat-legend span {
+    font-family: Georgia, serif;
+    font-size: 0.65rem;
+    color: var(--gray);
+  }
+
+  .heat-legend span strong {
+    color: var(--crimson);
+    font-family: Impact, 'Arial Narrow', sans-serif;
+    letter-spacing: 0.1em;
+  }
+
+  .hidden { display: none !important; }
+  .revealed .card-reveal-prompt { display: none; }
+  .revealed .card-question { display: flex; }
+  .concealed .card-question { display: none; }
+  .concealed .card-reveal-prompt { display: block; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-eyebrow">The Mingle Pot Presents</div>
+  <div class="splash-title">CHRISTIAN<br>EDITION</div>
+  <div class="splash-subtitle">Christian Decks</div>
+  <div class="splash-tagline">BELIEVE · CONNECT · GROW</div>
+  <button class="btn-primary" onclick="showDeckSelect()">DEAL ME IN</button>
+</div>
+
+<!-- DECK SELECT -->
+<div id="deck-select">
+  <div class="page-header">
+    <div class="eyebrow">The Mingle Pot</div>
+    <h1>CHRISTIAN<br>EDITION</h1>
+    <div class="sub">Christian Decks</div>
+  </div>
+
+  <div class="deck-list">
+    <div class="deck-item" onclick="startGame(0)">
+      <div class="deck-num">01</div>
+      <div class="deck-info">
+        <div class="deck-name">Dating & Courtship</div>
+        <div class="deck-desc">Inspired. Open-minded. Intentional.</div>
+      </div>
+      <div class="deck-arrow">)</div>
+    </div>
+    <div class="deck-item" onclick="startGame(1)">
+      <div class="deck-num">02</div>
+      <div class="deck-info">
+        <div class="deck-name">Marriage & Union</div>
+        <div class="deck-desc">Empowered. Deeper. Covenant.</div>
+      </div>
+      <div class="deck-arrow">)</div>
+    </div>
+    <div class="deck-item" onclick="startGame(2)">
+      <div class="deck-num">03</div>
+      <div class="deck-info">
+        <div class="deck-name">Brothers Night</div>
+        <div class="deck-desc">Challenged. Light. Real.</div>
+      </div>
+      <div class="deck-arrow">)</div>
+    </div>
+    <div class="deck-item" onclick="startGame(3)">
+      <div class="deck-num">04</div>
+      <div class="deck-info">
+        <div class="deck-name">Sisters Night</div>
+        <div class="deck-desc">Bonded. Honest. Fun.</div>
+      </div>
+      <div class="deck-arrow">)</div>
+    </div>
+    <div class="deck-item" onclick="startGame(4)">
+      <div class="deck-num">05</div>
+      <div class="deck-info">
+        <div class="deck-name">Kingdom Game Night</div>
+        <div class="deck-desc">Funny. Open-minded. Life-changing.</div>
+      </div>
+      <div class="deck-arrow">)</div>
+    </div>
+  </div>
+
+  <div class="deck-count">5 DECKS · 225 CARDS · BELIEVE · CONNECT · GROW</div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="showDeckSelect()">← DECKS</button>
+    <div class="game-deck-title" id="game-title"></div>
+    <div class="card-counter" id="card-counter"></div>
+  </div>
+
+  <div class="heat-filters">
+    <button class="heat-btn active" onclick="setFilter('all', this)">ALL</button>
+    <button class="heat-btn" onclick="setFilter('I', this)">MILD</button>
+    <button class="heat-btn" onclick="setFilter('II', this)">MEDIUM</button>
+    <button class="heat-btn" onclick="setFilter('III', this)">HOT</button>
+  </div>
+
+  <div class="card-area">
+    <div class="card concealed" id="main-card" onclick="revealCard()">
+      <div class="card-top">
+        <div class="card-deck-label" id="card-deck-label"></div>
+        <div class="card-heat" id="card-heat"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-question" id="card-question"></div>
+        <div class="card-reveal-prompt">TAP TO REVEAL</div>
+      </div>
+      <div class="card-bottom">
+        <div class="card-footer-text">BELIEVE · CONNECT · GROW</div>
+        <div class="card-id" id="card-id"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="game-actions">
+    <button class="btn-secondary" onclick="reshuffleCards()">RESHUFFLE</button>
+    <button class="btn-next" onclick="nextCard()">NEXT CARD</button>
+  </div>
+
+  <div class="heat-legend">
+    <span><strong>I</strong> Mild</span>
+    <span><strong>II</strong> Medium</span>
+    <span><strong>III</strong> Hot</span>
+  </div>
+</div>
+
+<script>
+const DECKS = [
+  {
+    name: "DATING & COURTSHIP",
+    short: "dc",
+    cards: [
+      // MILD (I) - 15 cards
+      { heat: "I", q: "What's one quality you're believing God to develop in your future partner?" },
+      { heat: "I", q: "How do you know when you're emotionally ready to pursue someone?" },
+      { heat: "I", q: "What does a God-centered relationship actually look like in your daily life?" },
+      { heat: "I", q: "What's the most important non-negotiable you have when it comes to dating?" },
+      { heat: "I", q: "How do you handle attraction to someone who doesn't share your faith?" },
+      { heat: "I", q: "What role does prayer play in your dating life?" },
+      { heat: "I", q: "What's one thing you wish the church talked about more when it comes to relationships?" },
+      { heat: "I", q: "How do you balance being open to love while trusting God's timing?" },
+      { heat: "I", q: "What's a red flag you used to ignore but now take seriously?" },
+      { heat: "I", q: "How do you show someone you're interested without compromising your values?" },
+      { heat: "I", q: "What does your ideal first date look like — and what does it say about you?" },
+      { heat: "I", q: "How do you guard your heart without closing it off completely?" },
+      { heat: "I", q: "What's the difference between being patient and settling?" },
+      { heat: "I", q: "If God wrote a letter about your current dating life, what do you think it would say?" },
+      { heat: "I", q: "What's one habit you're working on to become a better partner before you're even in a relationship?" },
+      // MEDIUM (II) - 15 cards
+      { heat: "II", q: "Have you ever dated someone you knew wasn't right for you? What kept you there?" },
+      { heat: "II", q: "How do you handle physical attraction when you're committed to purity?" },
+      { heat: "II", q: "What's the most vulnerable thing you'd share with someone you're courting?" },
+      { heat: "II", q: "Have you ever confused spiritual connection with romantic feelings? How did that go?" },
+      { heat: "II", q: "What's something about your past that you'd need to share before committing to someone?" },
+      { heat: "II", q: "How do you navigate the conversation about sexual purity with someone you're dating?" },
+      { heat: "II", q: "What's one fear about love that you haven't fully surrendered to God?" },
+      { heat: "II", q: "Have you ever been ghosted or rejected and how did your faith show up in that moment?" },
+      { heat: "II", q: "What does emotional intimacy mean to you — and how do you build it without crossing lines?" },
+      { heat: "II", q: "How do you discern whether someone is pursuing you with genuine intention?" },
+      { heat: "II", q: "What's one relationship pattern you've had to repent and heal from?" },
+      { heat: "II", q: "How much does a person's financial situation factor into your decision to court them?" },
+      { heat: "II", q: "What's the hardest boundary you've ever had to set while dating someone you really liked?" },
+      { heat: "II", q: "Have you ever prayed for clarity about someone and got an answer you didn't want?" },
+      { heat: "II", q: "How do you handle the season between knowing someone is right and them being ready?" },
+      // HOT (III) - 15 cards
+      { heat: "III", q: "Be honest — have you ever stayed in a situationship because leaving felt lonelier than staying?" },
+      { heat: "III", q: "What's the deepest soul tie you've had to break and how did you do it?" },
+      { heat: "III", q: "Have you ever let someone into your heart before God gave you the green light?" },
+      { heat: "III", q: "What's something you've done in a relationship that you're not proud of but learned deeply from?" },
+      { heat: "III", q: "How honest are you willing to be with someone you're courting about your sexual history?" },
+      { heat: "III", q: "What's the real reason your last relationship or situationship ended?" },
+      { heat: "III", q: "Have you ever used spiritual language to justify staying in an unhealthy relationship?" },
+      { heat: "III", q: "What's one thing you're still healing from that you haven't told anyone you're dating?" },
+      { heat: "III", q: "How do you distinguish between loneliness and readiness for a covenant relationship?" },
+      { heat: "III", q: "What's one area of your character that still needs work before you're truly ready to love someone well?" },
+      { heat: "III", q: "Have you ever been attracted to someone's potential more than their reality? What happened?" },
+      { heat: "III", q: "What would it take for you to walk away from someone you love because God said no?" },
+      { heat: "III", q: "How much of what you want in a partner is rooted in faith versus what the world has taught you to want?" },
+      { heat: "III", q: "Have you ever prayed for God to remove feelings for someone — and did it work?" },
+      { heat: "III", q: "What's the most honest thing you could say right now about where your heart is?" },
+    ]
+  },
+  {
+    name: "MARRIAGE & UNION",
+    short: "mu",
+    cards: [
+      // MILD (I)
+      { heat: "I", q: "What's one thing your spouse does that still makes you smile after all this time?" },
+      { heat: "I", q: "How do you keep God at the center of your marriage in practical, everyday ways?" },
+      { heat: "I", q: "What's a marriage ritual or tradition you've created together that means the most to you?" },
+      { heat: "I", q: "How do you show love to your spouse in their primary love language this week?" },
+      { heat: "I", q: "What's one area of your marriage you're most proud of?" },
+      { heat: "I", q: "How do you pray for your spouse when you're not in the room together?" },
+      { heat: "I", q: "What's a dream you and your spouse share that you haven't pursued yet?" },
+      { heat: "I", q: "How has your definition of love changed since you got married?" },
+      { heat: "I", q: "What's one thing you've learned about yourself through your marriage?" },
+      { heat: "I", q: "How do you make sure your spouse feels seen and valued on an ordinary Tuesday?" },
+      { heat: "I", q: "What's the best piece of marriage advice you've ever received?" },
+      { heat: "I", q: "How do you keep dating each other after the wedding?" },
+      { heat: "I", q: "What's one thing you want your spouse to know they do exceptionally well?" },
+      { heat: "I", q: "How do you handle seasons when you feel more like roommates than partners?" },
+      { heat: "I", q: "What does a covenant mean to you beyond the legal and religious definition?" },
+      // MEDIUM (II)
+      { heat: "II", q: "What's the hardest season your marriage has been through and what held you together?" },
+      { heat: "II", q: "How do you handle disagreements about money without letting it damage your unity?" },
+      { heat: "II", q: "What's something you need from your spouse that you haven't clearly communicated?" },
+      { heat: "II", q: "How do you protect your marriage from outside voices — family, friends, social media?" },
+      { heat: "II", q: "What's one thing you've had to forgive in your marriage that took real work?" },
+      { heat: "II", q: "How do you maintain your individual identity while building a life together?" },
+      { heat: "II", q: "What's a conversation you and your spouse have been avoiding that needs to happen?" },
+      { heat: "II", q: "How do you handle it when you and your spouse are spiritually in different places?" },
+      { heat: "II", q: "What's one expectation you brought into marriage that reality completely changed?" },
+      { heat: "II", q: "How do you rekindle intimacy — emotional and physical — after a hard season?" },
+      { heat: "II", q: "What's something about your spouse that challenged you to grow in ways you didn't expect?" },
+      { heat: "II", q: "How do you balance submission and partnership without losing yourself?" },
+      { heat: "II", q: "What's the most important thing you do to keep your friendship with your spouse alive?" },
+      { heat: "II", q: "How do you handle it when you feel unappreciated in your marriage?" },
+      { heat: "II", q: "What's one thing you'd go back and do differently in the early years of your marriage?" },
+      // HOT (III)
+      { heat: "III", q: "Have you ever considered walking away from your marriage? What brought you back?" },
+      { heat: "III", q: "What's the deepest hurt your spouse has caused you — and have you truly forgiven it?" },
+      { heat: "III", q: "How honest are you and your spouse about your desires and needs in the bedroom?" },
+      { heat: "III", q: "What's one truth about your marriage that you haven't fully admitted to yourself?" },
+      { heat: "III", q: "Have you ever felt alone in your marriage while your spouse was right next to you?" },
+      { heat: "III", q: "What's a sacrifice you've made in your marriage that still costs you something?" },
+      { heat: "III", q: "How do you handle it when you outgrow a version of your spouse — or they outgrow you?" },
+      { heat: "III", q: "What's something you've needed to repent to your spouse for that was hard to say out loud?" },
+      { heat: "III", q: "Have you ever had to choose your marriage over something you deeply wanted for yourself?" },
+      { heat: "III", q: "What's the most honest thing you can say about how you've shown up in your marriage lately?" },
+      { heat: "III", q: "How do you keep desire alive when life gets heavy — kids, work, grief, stress?" },
+      { heat: "III", q: "What would your marriage look like if both of you operated fully in your purpose?" },
+      { heat: "III", q: "Is there something your spouse does that quietly erodes your connection — have you told them?" },
+      { heat: "III", q: "What does spiritual leadership in marriage actually look like in your home — not the ideal, the reality?" },
+      { heat: "III", q: "If your marriage were a testimony at church right now, what would it say?" },
+    ]
+  },
+  {
+    name: "BROTHERS NIGHT",
+    short: "bn",
+    cards: [
+      // MILD (I)
+      { heat: "I", q: "What's one thing being a man of faith has cost you that nobody talks about?" },
+      { heat: "I", q: "Who's the man in your life that modeled what a real man of God looks like?" },
+      { heat: "I", q: "What's the funniest thing that's ever happened to you at church?" },
+      { heat: "I", q: "How do you define brotherhood — and do you actually have it?" },
+      { heat: "I", q: "What's one area of your life where you need more accountability right now?" },
+      { heat: "I", q: "What does rest look like for you — and are you actually getting it?" },
+      { heat: "I", q: "What's a gift or talent God gave you that you haven't fully used yet?" },
+      { heat: "I", q: "How do you handle pressure without letting it turn into something destructive?" },
+      { heat: "I", q: "What's the most important thing you're building right now — and why?" },
+      { heat: "I", q: "If the men in this room were your board of advisors, what would you bring to the table tonight?" },
+      { heat: "I", q: "What's one thing you wish men talked about more openly with each other?" },
+      { heat: "I", q: "What does a legacy mean to you and are you actively building one?" },
+      { heat: "I", q: "What's something your father did right that you want to carry forward?" },
+      { heat: "I", q: "How do you stay grounded in your faith when work and life pull you in every direction?" },
+      { heat: "I", q: "What's one thing you're genuinely proud of that has nothing to do with money or status?" },
+      // MEDIUM (II)
+      { heat: "II", q: "What's the biggest lie you were told about what it means to be a man?" },
+      { heat: "II", q: "Have you ever had to humble yourself in a situation where you were sure you were right?" },
+      { heat: "II", q: "What's one area where your actions and your faith haven't been aligned lately?" },
+      { heat: "II", q: "How do you handle failure without letting it define you?" },
+      { heat: "II", q: "What's something about mental health that you wish the church addressed more directly for men?" },
+      { heat: "II", q: "Have you ever walked away from something that looked like a blessing but felt wrong in your spirit?" },
+      { heat: "II", q: "What's the hardest apology you've ever had to give — and did you give it?" },
+      { heat: "II", q: "How do you lead in your relationships when you're still figuring yourself out?" },
+      { heat: "II", q: "What temptation has been the hardest for you to consistently resist — you don't have to name it, just own it." },
+      { heat: "II", q: "What's something you've been praying about for so long you've started to doubt?" },
+      { heat: "II", q: "How do you show up for the people who depend on you when you're running on empty?" },
+      { heat: "II", q: "What's one friendship you've let slip that you know you should invest in again?" },
+      { heat: "II", q: "Have you ever played small to make someone else comfortable? What did that cost you?" },
+      { heat: "II", q: "What does your relationship with your father — or the absence of one — still show up in your life today?" },
+      { heat: "II", q: "What's one version of yourself you've had to bury to become who you are now?" },
+      // HOT (III)
+      { heat: "III", q: "Be honest — what are you most afraid of that you'd never say in a room full of men?" },
+      { heat: "III", q: "What's something you've done that you haven't fully forgiven yourself for?" },
+      { heat: "III", q: "Have you ever used your faith as a shield instead of actually doing the work?" },
+      { heat: "III", q: "What's the thing that would most surprise people in this room if they knew it about you?" },
+      { heat: "III", q: "How honest are you willing to be with a woman you're pursuing about your struggles?" },
+      { heat: "III", q: "What would your life look like if you stopped letting fear make your decisions?" },
+      { heat: "III", q: "What's one generational pattern you are determined to be the one who breaks it?" },
+      { heat: "III", q: "Have you ever been in a room full of people and felt completely alone — what was going on?" },
+      { heat: "III", q: "What part of your calling are you procrastinating on — and what's the real reason?" },
+      { heat: "III", q: "What does vulnerability cost you as a man — and is that cost worth what you're protecting?" },
+      { heat: "III", q: "If the men closest to you gave an honest assessment of who you are right now, what would they say?" },
+      { heat: "III", q: "What's one truth you know about yourself that you keep hoping no one else notices?" },
+      { heat: "III", q: "Have you ever let pride keep you from a breakthrough that was right in front of you?" },
+      { heat: "III", q: "What does it actually feel like to fully trust God with something you can't control?" },
+      { heat: "III", q: "If tonight was the last night you had with these brothers, what would you say that you haven't said?" },
+    ]
+  },
+  {
+    name: "SISTERS NIGHT",
+    short: "sn",
+    cards: [
+      // MILD (I)
+      { heat: "I", q: "What's something about yourself that you've grown to love that you used to be insecure about?" },
+      { heat: "I", q: "What's one thing your closest sister-friend does that makes you feel truly seen?" },
+      { heat: "I", q: "What's the most meaningful compliment another woman has ever given you?" },
+      { heat: "I", q: "What's a scripture that has carried you through a season no one knew you were in?" },
+      { heat: "I", q: "What's one thing you're currently believing God for that excites and terrifies you at the same time?" },
+      { heat: "I", q: "How do you pour into yourself so you can pour into others?" },
+      { heat: "I", q: "What does a woman of God look like to you — not the Sunday morning version, the real one?" },
+      { heat: "I", q: "What's one thing you do really well that you don't give yourself enough credit for?" },
+      { heat: "I", q: "What's a dream you've had since childhood that still hasn't left you?" },
+      { heat: "I", q: "How do you stay soft when the world keeps trying to harden you?" },
+      { heat: "I", q: "What's the funniest thing that's ever happened to you at the worst possible moment?" },
+      { heat: "I", q: "What's one thing you appreciate about the women in this room right now?" },
+      { heat: "I", q: "How do you define sisterhood — and do you have the real thing?" },
+      { heat: "I", q: "What's one thing you wish more women in the church gave each other grace for?" },
+      { heat: "I", q: "What does joy look like in your life right now — not happiness, joy?" },
+      // MEDIUM (II)
+      { heat: "II", q: "What's a season God took you through that you didn't understand until it was over?" },
+      { heat: "II", q: "Have you ever struggled with comparison — with another woman's life, calling, or relationship?" },
+      { heat: "II", q: "What's something you've had to unlearn about yourself that someone taught you to believe?" },
+      { heat: "II", q: "How do you handle it when the woman you prayed for someone else to be, they became — just not for you?" },
+      { heat: "II", q: "What's one boundary you've set recently that felt uncomfortable but necessary?" },
+      { heat: "II", q: "Have you ever dimmed your light to make someone else more comfortable? How long did that last?" },
+      { heat: "II", q: "What's something about femininity and faith that you're still working through?" },
+      { heat: "II", q: "How do you navigate relationships with women who drain you without completely walking away?" },
+      { heat: "II", q: "What's one thing you've forgiven a woman for that took longer than you expected?" },
+      { heat: "II", q: "What does healing actually look like in your life right now — not the Instagram version?" },
+      { heat: "II", q: "Have you ever been jealous of another woman's blessing and had to deal with that honestly before God?" },
+      { heat: "II", q: "What's the hardest part of waiting on God in an area where everyone around you seems to already have it?" },
+      { heat: "II", q: "How do you show up for other women when you're barely keeping yourself together?" },
+      { heat: "II", q: "What's a version of yourself you've had to let die in order to grow into who you're becoming?" },
+      { heat: "II", q: "What's something your mother — or the absence of her — still shows up in your life today?" },
+      // HOT (III)
+      { heat: "III", q: "What's the most honest thing you could say about where you are spiritually right now?" },
+      { heat: "III", q: "Have you ever been in a friendship that looked like sisterhood but was actually competition?" },
+      { heat: "III", q: "What's something you've never said out loud about your relationship with your body?" },
+      { heat: "III", q: "What's a wound from a woman — mother, friend, sister — that you're still carrying?" },
+      { heat: "III", q: "Have you ever sabotaged something good because part of you didn't believe you deserved it?" },
+      { heat: "III", q: "What's the thing you most want someone to see in you that you feel most unseen in?" },
+      { heat: "III", q: "How honest are you with God when you're angry, disappointed, or don't understand what He's doing?" },
+      { heat: "III", q: "What's one thing you've been performing in your faith instead of actually living?" },
+      { heat: "III", q: "What would your life look like if you stopped shrinking and walked fully in your calling?" },
+      { heat: "III", q: "What's the real reason you've been holding back from the thing God keeps bringing you back to?" },
+      { heat: "III", q: "Have you ever loved someone more than you loved yourself — what did that cost you?" },
+      { heat: "III", q: "What's one truth you know about yourself that you're still working up the courage to fully accept?" },
+      { heat: "III", q: "If the women in this room could see your private prayers, what would they find?" },
+      { heat: "III", q: "What does the woman you're becoming require you to let go of right now?" },
+      { heat: "III", q: "If tonight was the last night with these sisters, what would you say that you've never said?" },
+    ]
+  },
+  {
+    name: "KINGDOM GAME NIGHT",
+    short: "kg",
+    cards: [
+      // MILD (I)
+      { heat: "I", q: "If your faith had a theme song, what would it be and why?" },
+      { heat: "I", q: "What's the most unexpectedly funny thing that's happened to you in church?" },
+      { heat: "I", q: "If God showed up at your house right now, what would He find you doing?" },
+      { heat: "I", q: "What's one food you could never give up even if God personally asked you to fast it?" },
+      { heat: "I", q: "If your life were a book right now, what would the chapter title be?" },
+      { heat: "I", q: "What's a blessing you almost missed because it didn't come the way you expected?" },
+      { heat: "I", q: "If you had to describe your prayer life honestly using a weather report, what would you say?" },
+      { heat: "I", q: "What's one thing you did this week that you know you need to do better next week?" },
+      { heat: "I", q: "What's the most creative way God has ever answered one of your prayers?" },
+      { heat: "I", q: "If your faith were a car, what kind would it be right now and what's the gas level?" },
+      { heat: "I", q: "What's one small thing that genuinely makes your day better every single time?" },
+      { heat: "I", q: "What's a talent you have that would surprise everyone in this room?" },
+      { heat: "I", q: "If heaven has a waiting room, what do you think the vibe is?" },
+      { heat: "I", q: "What's one thing about your personality that God definitely gave you on purpose?" },
+      { heat: "I", q: "If the Holy Spirit could post a status about your week, what would it say?" },
+      // MEDIUM (II)
+      { heat: "II", q: "What's one thing you believe that most people in the church would debate you on?" },
+      { heat: "II", q: "If you could ask God one question and get an answer right now, what would it be?" },
+      { heat: "II", q: "What's a life decision you made that looked crazy to everyone but turned out to be God?" },
+      { heat: "II", q: "What's something you used to judge in other people that you now understand because you've lived it?" },
+      { heat: "II", q: "If God put your calling on a billboard for the whole city to see, what would it say?" },
+      { heat: "II", q: "What's one thing the church got right and one thing it needs to do better?" },
+      { heat: "II", q: "What's a mindset shift that completely changed how you see your life?" },
+      { heat: "II", q: "If you could go back and give your younger self one piece of spiritual advice, what would it be?" },
+      { heat: "II", q: "What's one area of your life where you need more faith and less strategy right now?" },
+      { heat: "II", q: "What does purpose feel like when you're actually walking in it versus chasing it?" },
+      { heat: "II", q: "What's a season of your life that looked like a loss but was actually preparation?" },
+      { heat: "II", q: "If you had to rate your obedience level this month on a scale of 1 to 10, what's honest?" },
+      { heat: "II", q: "What's something God has been telling you that you keep putting on snooze?" },
+      { heat: "II", q: "What's the most life-changing book you've read outside of the Bible?" },
+      { heat: "II", q: "What's one thing you're currently building that you believe will outlive you?" },
+      // HOT (III)
+      { heat: "III", q: "What's something you've done that you used to judge other people for doing — be honest." },
+      { heat: "III", q: "If God audited your time, your money, and your attention this month, what would the report say?" },
+      { heat: "III", q: "What's the biggest risk your faith has ever asked you to take — did you take it?" },
+      { heat: "III", q: "What's one thing you've been pretending is okay that actually isn't?" },
+      { heat: "III", q: "If the people closest to you described your character right now, would it match how you see yourself?" },
+      { heat: "III", q: "What's something you believe God called you to that you've been talking yourself out of?" },
+      { heat: "III", q: "What's one area of your life where fear has been louder than faith?" },
+      { heat: "III", q: "What would change in your life tomorrow if you actually believed every promise God made to you?" },
+      { heat: "III", q: "What's one truth about yourself you've been avoiding that everyone in this room can probably see?" },
+      { heat: "III", q: "Have you ever had a moment where your faith completely fell apart — and what rebuilt it?" },
+      { heat: "III", q: "What's one thing you need to stop doing to make room for what God is trying to bring in?" },
+      { heat: "III", q: "What's the prayer you keep praying that you're starting to wonder if God is actually answering differently than you thought?" },
+      { heat: "III", q: "If this was your last year on earth, what would you do completely differently starting tomorrow?" },
+      { heat: "III", q: "What's one area where your potential and your current effort are not in the same zip code?" },
+      { heat: "III", q: "What's the most honest thing you could say right now about who you are becoming?" },
+    ]
+  }
+];
+
+let currentDeck = 0;
+let currentCards = [];
+let currentIndex = 0;
+let currentFilter = 'all';
+let isRevealed = false;
+
+function showDeckSelect() {
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('deck-select').style.display = 'block';
+  document.getElementById('game-screen').style.display = 'none';
+}
+
+function startGame(deckIndex) {
+  currentDeck = deckIndex;
+  currentFilter = 'all';
+  currentIndex = 0;
+  loadDeck();
+  document.getElementById('deck-select').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'flex';
+  document.getElementById('game-title').textContent = DECKS[deckIndex].name;
+  document.querySelectorAll('.heat-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.heat-btn')[0].classList.add('active');
+  showCard();
+}
+
+function loadDeck() {
+  const deck = DECKS[currentDeck];
+  currentCards = [...deck.cards];
+  shuffle(currentCards);
+  if (currentFilter !== 'all') {
+    currentCards = currentCards.filter(c => c.heat === currentFilter);
+  }
+  currentIndex = 0;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.heat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadDeck();
+  showCard();
+}
+
+function showCard() {
+  if (currentCards.length === 0) return;
+  const card = currentCards[currentIndex];
+  const deck = DECKS[currentDeck];
+  const cardEl = document.getElementById('main-card');
+  
+  document.getElementById('card-deck-label').textContent = deck.name;
+  document.getElementById('card-heat').textContent = card.heat;
+  document.getElementById('card-question').textContent = card.q;
+  document.getElementById('card-id').textContent = deck.short + (currentIndex + 1);
+  document.getElementById('card-counter').textContent = `${currentIndex + 1} / ${currentCards.length}`;
+  
+  isRevealed = false;
+  cardEl.classList.remove('revealed');
+  cardEl.classList.add('concealed');
+}
+
+function revealCard() {
+  if (isRevealed) return;
+  isRevealed = true;
+  const cardEl = document.getElementById('main-card');
+  cardEl.classList.remove('concealed');
+  cardEl.classList.add('revealed');
+}
+
+function nextCard() {
+  if (currentCards.length === 0) return;
+  currentIndex = (currentIndex + 1) % currentCards.length;
+  showCard();
+}
+
+function reshuffleCards() {
+  loadDeck();
+  showCard();
+}
+</script>
+</body>
+</html>
